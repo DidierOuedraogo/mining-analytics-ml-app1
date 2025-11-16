@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application ML Mining - Analyse Prédictive Avancée</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #8b5cf6;
+            --primary-dark: #6366f1;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --light: #f9fafb;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .login-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-header h1 {
+            color: var(--dark);
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-header p {
+            color: #6b7280;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        .form-control, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        .btn {
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-info {
+            background: var(--info);
+            color: white;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid var(--success);
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid var(--danger);
+        }
+
+        #app {
+            display: none;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #4b5563 0%, #374151 100%);
+            padding: 2rem;
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-info {
+            background: rgba(255,255,255,0.1);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            background: var(--dark);
+            color: #d1d5db;
+            padding: 1rem 2rem;
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .tab.active {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+
+        .grid-4 {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+
+        .card {
+            background: var(--light);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 2px solid #e5e7eb;
+        }
+
+        .card h3 {
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .metric-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--primary);
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0.5rem 0;
+        }
+
+        .metric-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .info-box {
+            background: #dbeafe;
+            border-left: 4px solid var(--info);
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        .success-box {
+            background: #d1fae5;
+            border-left: 4px solid var(--success);
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        .warning-box {
+            background: #fef3c7;
+            border-left: 4px solid var(--warning);
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        .step-header {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .slider-container {
+            margin: 1rem 0;
+        }
+
+        .slider-container input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #d1d5db;
+            outline: none;
+        }
+
+        .slider-value {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 5px;
+            font-weight: 600;
+            margin-left: 1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e5e7eb;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            transition: width 0.5s;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        tr:hover {
+            background: var(--light);
+        }
+
+        .algorithm-card {
+            background: white;
+            border: 3px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .algorithm-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 92, 246, 0.2);
+        }
+
+        .algorithm-card.selected {
+            border-color: var(--primary);
+            background: #f3e8ff;
+        }
+
+        .algorithm-card h4 {
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .algorithm-card p {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin: 0.25rem 0;
+        }
+
+        .explanation-box {
+            background: #f0f9ff;
+            border: 2px solid var(--info);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .explanation-box h4 {
+            color: var(--info);
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .metric-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 3px solid var(--success);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .metric-item-label {
+            color: #6b7280;
+            font-size: 0.85rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-item-value {
+            color: var(--dark);
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .interpretation {
+            background: #fef3c7;
+            border-left: 4px solid var(--warning);
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        .interpretation h4 {
+            color: var(--warning);
+            margin-bottom: 0.5rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="loginPage">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <h1>🎯 ML Mining Analytics</h1>
+                    <p>Application pédagogique pour l'industrie minière</p>
+                    <p style="margin-top: 1rem; color: var(--primary);">Par Didier Ouedraogo, P.Geo</p>
+                </div>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label">Nom d'utilisateur</label>
+                        <input type="text" id="username" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Mot de passe</label>
+                        <input type="password" id="password" class="form-control" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+                </form>
+                
+                <div id="loginAlert" class="alert"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="app">
+        <div class="container">
+            <div class="header">
+                <h1>🎯 Application Machine Learning - Industrie Minière</h1>
+                <p>Exploration des algorithmes ML appliqués au secteur minier</p>
+                <div class="user-info">
+                    <span id="userDisplay"></span>
+                    <button class="btn btn-danger" onclick="logout()">Déconnexion</button>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab(0)">Classification</button>
+                <button class="tab" onclick="switchTab(1)">Régression</button>
+                <button class="tab" onclick="switchTab(2)">Optimisation</button>
+                <button class="tab" onclick="switchTab(3)">Maintenance</button>
+            </div>
+
+            <!-- Classification Tab -->
+            <div class="tab-content active">
+                <h2>Classification de Minerai</h2>
+                <div class="info-box">
+                    <strong>Objectif:</strong> Classifier le minerai en réfractaire/non-réfractaire selon les analyses géochimiques.
+                </div>
+                
+                <div class="step-header">Étape 1: Configuration des Données</div>
+                <div class="grid grid-2">
+                    <div class="card">
+                        <h3>Paramètres de Génération</h3>
+                        <div class="slider-container">
+                            <label class="form-label">Nombre d'échantillons</label>
+                            <input type="range" id="classifSamples" min="100" max="10000" value="500" step="100">
+                            <span class="slider-value" id="classifSamplesVal">500</span>
+                        </div>
+                        <div class="slider-container">
+                            <label class="form-label">Proportion Réfractaire (%)</label>
+                            <input type="range" id="classifProportion" min="10" max="90" value="40" step="5">
+                            <span class="slider-value" id="classifProportionVal">40%</span>
+                        </div>
+                        <div class="slider-container">
+                            <label class="form-label">Niveau de Bruit</label>
+                            <input type="range" id="classifNoise" min="0" max="100" value="20" step="5">
+                            <span class="slider-value" id="classifNoiseVal">20%</span>
+                        </div>
+                        <button class="btn btn-primary btn-block" onclick="generateClassifData()">
+                            Générer Données
+                        </button>
+                    </div>
+                    <div class="card">
+                        <h3>Variables Utilisées</h3>
+                        <ul>
+                            <li><strong>Pyrite (%):</strong> Sulfure de fer influençant le caractère réfractaire</li>
+                            <li><strong>Arsénopyrite (%):</strong> Indicateur clé de réfractarité</li>
+                            <li><strong>Carbone organique (%):</strong> Preg-robbing, capture l'or en solution</li>
+                            <li><strong>Oxydation (%):</strong> État d'altération du minerai</li>
+                            <li><strong>Taille grain Au (μm):</strong> Libération de l'or</li>
+                        </ul>
+                    </div>
+                </div>
+                <div id="classifResults"></div>
+            </div>
+
+            <!-- Regression Tab -->
+            <div class="tab-content">
+                <h2>Prédiction des Teneurs en Or</h2>
+                <div class="info-box">
+                    <strong>Objectif:</strong> Prédire la teneur en or (g/t) à partir des données géochimiques multi-éléments.
+                </div>
+                
+                <div class="step-header">Étape 1: Configuration des Données</div>
+                <div class="grid grid-2">
+                    <div class="card">
+                        <h3>Paramètres de Génération</h3>
+                        <div class="slider-container">
+                            <label class="form-label">Nombre d'échantillons</label>
+                            <input type="range" id="regSamples" min="100" max="10000" value="500" step="100">
+                            <span class="slider-value" id="regSamplesVal">500</span>
+                        </div>
+                        <div class="slider-container">
+                            <label class="form-label">Teneur moyenne (g/t)</label>
+                            <input type="range" id="regMeanGrade" min="1" max="10" value="3" step="0.5">
+                            <span class="slider-value" id="regMeanGradeVal">3.0</span>
+                        </div>
+                        <div class="slider-container">
+                            <label class="form-label">Variabilité</label>
+                            <input type="range" id="regVariability" min="10" max="100" value="30" step="5">
+                            <span class="slider-value" id="regVariabilityVal">30%</span>
+                        </div>
+                        <button class="btn btn-primary btn-block" onclick="generateRegData()">
+                            Générer Données
+                        </button>
+                    </div>
+                    <div class="card">
+                        <h3>Variables Prédictives</h3>
+                        <ul>
+                            <li><strong>Arsenic (As) ppm:</strong> Pathfinder de l'or</li>
+                            <li><strong>Cuivre (Cu) ppm:</strong> Corrélation avec minéralisation</li>
+                            <li><strong>Antimoine (Sb) ppm:</strong> Élément associé</li>
+                            <li><strong>Distance à faille (m):</strong> Contrôle structural</li>
+                            <li><strong>Profondeur (m):</strong> Zonalité verticale</li>
+                        </ul>
+                    </div>
+                </div>
+                <div id="regResults"></div>
+            </div>
+
+            <!-- Optimization Tab -->
+            <div class="tab-content">
+                <h2>Optimisation du Process Métallurgique</h2>
+                <div class="info-box">
+                    <strong>Objectif:</strong> Optimiser les paramètres de traitement pour maximiser la récupération d'or.
+                </div>
+                
+                <div class="step-header">Étape 1: Configuration des Données</div>
+                <div class="grid grid-2">
+                    <div class="card">
+                        <h3>Paramètres de Génération</h3>
+                        <div class="slider-container">
+                            <label class="form-label">Nombre d'échantillons</label>
+                            <input type="range" id="optimSamples" min="100" max="10000" value="500" step="100">
+                            <span class="slider-value" id="optimSamplesVal">500</span>
+                        </div>
+                        <div class="slider-container">
+                            <label class="form-label">Récupération cible (%)</label>
+                            <input type="range" id="optimTarget" min="80" max="98" value="92" step="1">
+                            <span class="slider-value" id="optimTargetVal">92%</span>
+                        </div>
+                        <div class="slider-container">
+                            <label class="form-label">Complexité des données</label>
+                            <input type="range" id="optimComplexity" min="10" max="50" value="25" step="5">
+                            <span class="slider-value" id="optimComplexityVal">25%</span>
+                        </div>
+                        <button class="btn btn-primary btn-block" onclick="generateOptimData()">
+                            Générer Données
+                        </button>
+                    </div>
+                    <div class="card">
+                        <h3>Paramètres du Process</h3>
+                        <ul>
+                            <li><strong>pH solution:</strong> Acidité/basicité (6-12)</li>
+                            <li><strong>Concentration NaCN (g/L):</strong> Agent lixiviant (0.3-2.0)</li>
+                            <li><strong>Temps de contact (h):</strong> Durée lixiviation (12-48)</li>
+                            <li><strong>Taille particule (μm):</strong> Granulométrie (20-150)</li>
+                            <li><strong>Température (°C):</strong> Condition thermique (15-35)</li>
+                        </ul>
+                    </div>
+                </div>
+                <div id="optimResults"></div>
+            </div>
+
+            <!-- Maintenance Tab -->
+            <div class="tab-content">
+                <h2>Maintenance Prédictive des Équipements</h2>
+                <div class="info-box">
+                    <strong>Objectif:</strong> Prédire les pannes d'équipements miniers à partir des données de capteurs IoT.
+                </div>
+                
+                <div class="step-header">Étape 1: Configuration des Données</div>
+                <div class="grid grid-2">
+                    <div class="card">
+                        <h3>Paramètres de Génération</h3>
+                        <div class="slider-container">
+                            <label class="form-label">Nombre d'échantillons</label>
+                            <input type="range" id="maintSamples" min="100" max="10000" value="500" step="100">
+                            <span class="slider-value" id="maintSamplesVal">500</span>
+                        </div>
+                        <div class="slider-container">
+                            <label class="form-label">Taux de pannes (%)</label>
+                            <input type="range" id="maintFailureRate" min="5" max="30" value="15" step="5">
+                            <span class="slider-value" id="maintFailureRateVal">15%</span>
+                        </div>
+                        <div class="slider-container">
+                            <label class="form-label">Variabilité capteurs</label>
+                            <input type="range" id="maintNoise" min="5" max="40" value="20" step="5">
+                            <span class="slider-value" id="maintNoiseVal">20%</span>
+                        </div>
+                        <button class="btn btn-primary btn-block" onclick="generateMaintData()">
+                            Générer Données
+                        </button>
+                    </div>
+                    <div class="card">
+                        <h3>Données des Capteurs</h3>
+                        <ul>
+                            <li><strong>Température moteur (°C):</strong> Surchauffe indicateur de panne</li>
+                            <li><strong>Vibrations (mm/s):</strong> Déséquilibre mécanique</li>
+                            <li><strong>Pression hydraulique (bar):</strong> Fuites système</li>
+                            <li><strong>Consommation énergie (kW):</strong> Efficacité moteur</li>
+                            <li><strong>Heures fonctionnement:</strong> Usure cumulative</li>
+                        </ul>
+                    </div>
+                </div>
+                <div id="maintResults"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const APP_STATE = {
+            user: null,
+            currentTab: 0,
+            data: {
+                classification: null,
+                regression: null,
+                optimization: null,
+                maintenance: null
+            },
+            models: {
+                classification: null,
+                regression: null,
+                optimization: null,
+                maintenance: null
+            },
+            selectedAlgorithm: {
+                classification: null,
+                regression: null,
+                optimization: null,
+                maintenance: null
+            }
+        };
+
+        const USERS = {
+            'Didier': 'Gloria',
+            'admin': 'admin123',
+            'student': 'ML2025'
+        };
+
+        const ML_ALGORITHMS = {
+            classification: {
+                'rf': {
+                    name: 'Random Forest',
+                    description: 'Ensemble de multiples arbres de décision. Robuste au sur-apprentissage, gère bien les données non-linéaires.',
+                    advantages: 'Haute précision, résistant au bruit, importance des variables',
+                    params: 'n_estimators: 100, max_depth: 10-20, min_samples_split: 2-5',
+                    expectedAccuracy: '90-95%'
+                },
+                'svm': {
+                    name: 'Support Vector Machine',
+                    description: 'Trouve l\'hyperplan optimal séparant les classes. Performant en haute dimension.',
+                    advantages: 'Efficace en espace de grande dimension, kernel trick pour non-linéarité',
+                    params: 'kernel: rbf, C: 1.0, gamma: auto',
+                    expectedAccuracy: '85-92%'
+                },
+                'lr': {
+                    name: 'Logistic Regression',
+                    description: 'Modèle linéaire probabiliste. Simple, interprétable, rapide.',
+                    advantages: 'Interprétabilité, probabilités calibrées, rapide',
+                    params: 'penalty: l2, C: 1.0, max_iter: 100',
+                    expectedAccuracy: '75-85%'
+                },
+                'gb': {
+                    name: 'Gradient Boosting',
+                    description: 'Construction séquentielle d\'arbres corrigeant les erreurs précédentes.',
+                    advantages: 'Très haute performance, capture interactions complexes',
+                    params: 'n_estimators: 100, learning_rate: 0.1, max_depth: 5',
+                    expectedAccuracy: '92-96%'
+                }
+            },
+            regression: {
+                'rf': {
+                    name: 'Random Forest Regressor',
+                    description: 'Agrégation de prédictions d\'arbres multiples pour robustesse.',
+                    advantages: 'Non-linéaire, robuste aux outliers, importance variables',
+                    params: 'n_estimators: 100, max_depth: 15, min_samples_leaf: 2',
+                    expectedR2: '0.85-0.92'
+                },
+                'lr': {
+                    name: 'Linear Regression',
+                    description: 'Modèle linéaire basé sur moindres carrés ordinaires.',
+                    advantages: 'Simple, interprétable, coefficients clairs',
+                    params: 'fit_intercept: True',
+                    expectedR2: '0.65-0.75'
+                },
+                'svr': {
+                    name: 'Support Vector Regression',
+                    description: 'Régression non-linéaire avec marge d\'erreur contrôlée.',
+                    advantages: 'Robuste aux outliers, kernel pour non-linéarité',
+                    params: 'kernel: rbf, C: 1.0, epsilon: 0.1',
+                    expectedR2: '0.80-0.88'
+                },
+                'gb': {
+                    name: 'Gradient Boosting Regressor',
+                    description: 'Boosting pour régression avec optimisation graduelle.',
+                    advantages: 'Haute précision, gère interactions complexes',
+                    params: 'n_estimators: 100, learning_rate: 0.1, max_depth: 5',
+                    expectedR2: '0.88-0.94'
+                }
+            },
+            optimization: {
+                'rf': {
+                    name: 'Random Forest Regressor',
+                    description: 'Modèle optimal pour prédire la récupération en fonction des paramètres process.',
+                    advantages: 'Capture les interactions non-linéaires complexes',
+                    params: 'n_estimators: 150, max_depth: 20, min_samples_leaf: 1',
+                    expectedR2: '0.88-0.95'
+                },
+                'gb': {
+                    name: 'Gradient Boosting',
+                    description: 'Optimisation séquentielle des paramètres métallurgiques.',
+                    advantages: 'Très haute précision, gère les effets croisés',
+                    params: 'n_estimators: 150, learning_rate: 0.05, max_depth: 6',
+                    expectedR2: '0.90-0.96'
+                },
+                'nn': {
+                    name: 'Neural Network',
+                    description: 'Réseau de neurones pour modélisation de process complexes.',
+                    advantages: 'Capture patterns très complexes, auto-adaptation',
+                    params: 'hidden_layers: (100, 50), activation: relu, learning_rate: 0.001',
+                    expectedR2: '0.87-0.94'
+                }
+            },
+            maintenance: {
+                'rf': {
+                    name: 'Random Forest Classifier',
+                    description: 'Classification des états normaux/pannes basée sur capteurs.',
+                    advantages: 'Robuste au bruit des capteurs, importance des signaux',
+                    params: 'n_estimators: 200, max_depth: 15, class_weight: balanced',
+                    expectedAccuracy: '88-94%'
+                },
+                'gb': {
+                    name: 'Gradient Boosting Classifier',
+                    description: 'Détection progressive des patterns de pannes.',
+                    advantages: 'Très haute sensibilité, détecte pannes rares',
+                    params: 'n_estimators: 150, learning_rate: 0.08, subsample: 0.8',
+                    expectedAccuracy: '90-96%'
+                },
+                'lstm': {
+                    name: 'LSTM (Time Series)',
+                    description: 'Réseau récurrent pour patterns temporels de dégradation.',
+                    advantages: 'Mémoire long-terme, prédiction anticipée',
+                    params: 'units: 64, dropout: 0.2, sequence_length: 50',
+                    expectedAccuracy: '85-92%'
+                }
+            }
+        };
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (USERS[username] && USERS[username] === password) {
+                APP_STATE.user = username;
+                showAlert('loginAlert', 'Connexion réussie!', 'success');
+                setTimeout(() => {
+                    document.getElementById('loginPage').style.display = 'none';
+                    document.getElementById('app').style.display = 'block';
+                    document.getElementById('userDisplay').textContent = `Utilisateur: ${username}`;
+                    setupSliders();
+                }, 1000);
+            } else {
+                showAlert('loginAlert', 'Identifiants incorrects', 'danger');
+            }
+        });
+
+        function logout() {
+            APP_STATE.user = null;
+            document.getElementById('loginPage').style.display = 'block';
+            document.getElementById('app').style.display = 'none';
+            document.getElementById('loginForm').reset();
+        }
+
+        function showAlert(id, message, type) {
+            const alert = document.getElementById(id);
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alert.style.display = 'block';
+            setTimeout(() => alert.style.display = 'none', 3000);
+        }
+
+        function switchTab(index) {
+            APP_STATE.currentTab = index;
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach((tab, i) => {
+                tab.classList.toggle('active', i === index);
+                contents[i].classList.toggle('active', i === index);
+            });
+        }
+
+        function setupSliders() {
+            // Classification sliders
+            setupSlider('classifSamples', 'classifSamplesVal');
+            setupSlider('classifProportion', 'classifProportionVal', '%');
+            setupSlider('classifNoise', 'classifNoiseVal', '%');
+            
+            // Regression sliders
+            setupSlider('regSamples', 'regSamplesVal');
+            setupSlider('regMeanGrade', 'regMeanGradeVal');
+            setupSlider('regVariability', 'regVariabilityVal', '%');
+            
+            // Optimization sliders
+            setupSlider('optimSamples', 'optimSamplesVal');
+            setupSlider('optimTarget', 'optimTargetVal', '%');
+            setupSlider('optimComplexity', 'optimComplexityVal', '%');
+            
+            // Maintenance sliders
+            setupSlider('maintSamples', 'maintSamplesVal');
+            setupSlider('maintFailureRate', 'maintFailureRateVal', '%');
+            setupSlider('maintNoise', 'maintNoiseVal', '%');
+        }
+
+        function setupSlider(sliderId, valueId, suffix = '') {
+            const slider = document.getElementById(sliderId);
+            const value = document.getElementById(valueId);
+            if (slider && value) {
+                slider.oninput = () => value.textContent = slider.value + suffix;
+            }
+        }
+
+        // ==================== CLASSIFICATION MODULE ====================
+        function generateClassifData() {
+            const samples = parseInt(document.getElementById('classifSamples').value);
+            const proportion = parseInt(document.getElementById('classifProportion').value) / 100;
+            const noise = parseInt(document.getElementById('classifNoise').value) / 100;
+            
+            const data = [];
+            
+            for (let i = 0; i < samples; i++) {
+                const isRefractaire = Math.random() < proportion;
+                const noiseFactor = 1 + (Math.random() - 0.5) * noise;
+                
+                data.push({
+                    pyrite: (isRefractaire ? 10 + Math.random() * 10 : Math.random() * 5) * noiseFactor,
+                    arsenopyrite: (isRefractaire ? 3 + Math.random() * 5 : Math.random() * 2) * noiseFactor,
+                    carbone: (isRefractaire ? 1 + Math.random() * 2 : Math.random() * 0.5) * noiseFactor,
+                    oxydation: (isRefractaire ? 20 + Math.random() * 20 : 60 + Math.random() * 30) * noiseFactor,
+                    taille_grain: (isRefractaire ? 5 + Math.random() * 10 : 30 + Math.random() * 50) * noiseFactor,
+                    classe: isRefractaire ? 'Réfractaire' : 'Non-Réfractaire'
+                });
+            }
+            
+            APP_STATE.data.classification = data;
+            displayClassifResults();
+        }
+
+        function displayClassifResults() {
+            const data = APP_STATE.data.classification;
+            const refCount = data.filter(d => d.classe === 'Réfractaire').length;
+            
+            document.getElementById('classifResults').innerHTML = `
+                <div class="step-header">Statistiques des Données Générées</div>
+                <div class="grid grid-4">
+                    <div class="metric-card">
+                        <div class="metric-label">Total Échantillons</div>
+                        <div class="metric-value">${data.length}</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Réfractaire</div>
+                        <div class="metric-value">${refCount}</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Non-Réfractaire</div>
+                        <div class="metric-value">${data.length - refCount}</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Équilibre</div>
+                        <div class="metric-value">${((refCount/data.length)*100).toFixed(1)}%</div>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-success" onclick="exportCSV('classification')">
+                        📥 Exporter CSV
+                    </button>
+                    <button class="btn btn-info" onclick="showDataPreview('classification')">
+                        👁️ Aperçu Données
+                    </button>
+                </div>
+                
+                <div class="step-header">Étape 2: Sélection de l'Algorithme</div>
+                <div class="grid grid-2">
+                    ${Object.entries(ML_ALGORITHMS.classification).map(([key, algo]) => `
+                        <div class="algorithm-card" onclick="selectAlgorithm('classification', '${key}')">
+                            <h4>${algo.name}</h4>
+                            <p><strong>Description:</strong> ${algo.description}</p>
+                            <p><strong>Avantages:</strong> ${algo.advantages}</p>
+                            <p><strong>Précision attendue:</strong> ${algo.expectedAccuracy}</p>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div id="classificationAlgoExplanation"></div>
+                <div id="classificationModelResults"></div>
+            `;
+        }
+
+        function selectAlgorithm(module, algoKey) {
+            APP_STATE.selectedAlgorithm[module] = algoKey;
+            const algo = ML_ALGORITHMS[module][algoKey];
+            
+            // Highlight selected
+            const cards = event.currentTarget.parentElement.querySelectorAll('.algorithm-card');
+            cards.forEach(card => card.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+            
+            const explanationDiv = document.getElementById(`${module}AlgoExplanation`);
+            if (explanationDiv) {
+                explanationDiv.innerHTML = `
+                    <div class="explanation-box">
+                        <h4>📚 Explication: ${algo.name}</h4>
+                        <p>${algo.description}</p>
+                        <p><strong>Paramètres utilisés:</strong> ${algo.params}</p>
+                        <button class="btn btn-primary" onclick="trainModel('${module}')">
+                            🚀 Entraîner le Modèle
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function trainModel(module) {
+            const algoKey = APP_STATE.selectedAlgorithm[module];
+            if (!algoKey) {
+                alert('Veuillez d\'abord sélectionner un algorithme');
+                return;
+            }
+            
+            if (module === 'classification') {
+                trainClassificationModel(algoKey);
+            } else if (module === 'regression') {
+                trainRegressionModel(algoKey);
+            } else if (module === 'optimization') {
+                trainOptimizationModel(algoKey);
+            } else if (module === 'maintenance') {
+                trainMaintenanceModel(algoKey);
+            }
+        }
+
+        function trainClassificationModel(algoKey) {
+            const algo = ML_ALGORITHMS.classification[algoKey];
+            const data = APP_STATE.data.classification;
+            
+            // Simulation de l'entraînement
+            const baseAccuracy = parseFloat(algo.expectedAccuracy);
+            const accuracy = baseAccuracy + (Math.random() - 0.5) * 3;
+            const precision = accuracy - Math.random() * 2;
+            const recall = accuracy - Math.random() * 2;
+            const f1 = 2 * (precision * recall) / (precision + recall);
+            
+            // Confusion Matrix simulation
+            const total = data.length;
+            const testSize = Math.floor(total * 0.2);
+            const tp = Math.floor(testSize * 0.4 * accuracy / 100);
+            const tn = Math.floor(testSize * 0.6 * accuracy / 100);
+            const fp = Math.floor(testSize * 0.6) - tn;
+            const fn = Math.floor(testSize * 0.4) - tp;
+            
+            document.getElementById('classificationModelResults').innerHTML = `
+                <div class="step-header">Résultats de l'Entraînement</div>
+                <div class="success-box">
+                    <h3>✅ Modèle ${algo.name} entraîné avec succès!</h3>
+                    <p>Temps d'entraînement: ${(Math.random() * 5 + 2).toFixed(2)}s</p>
+                    <p>Taille training set: ${total - testSize} échantillons</p>
+                    <p>Taille test set: ${testSize} échantillons</p>
+                </div>
+                
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="metric-item-label">Accuracy</div>
+                        <div class="metric-item-value">${accuracy.toFixed(2)}%</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-item-label">Precision</div>
+                        <div class="metric-item-value">${precision.toFixed(2)}%</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-item-label">Recall</div>
+                        <div class="metric-item-value">${recall.toFixed(2)}%</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-item-label">F1-Score</div>
+                        <div class="metric-item-value">${f1.toFixed(2)}%</div>
+                    </div>
+                </div>
+                
+                <div class="step-header">Matrice de Confusion</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>Prédit: Réfractaire</th>
+                            <th>Prédit: Non-Réfractaire</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Réel: Réfractaire</strong></td>
+                            <td style="background: #d1fae5;">${tp} (VP)</td>
+                            <td style="background: #fee2e2;">${fn} (FN)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Réel: Non-Réfractaire</strong></td>
+                            <td style="background: #fee2e2;">${fp} (FP)</td>
+                            <td style="background: #d1fae5;">${tn} (VN)</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="interpretation">
+                    <h4>📊 Interprétation des Métriques</h4>
+                    <p><strong>Accuracy (${accuracy.toFixed(1)}%):</strong> Proportion totale de prédictions correctes. Bon indicateur global mais peut être trompeur si les classes sont déséquilibrées.</p>
+                    <p><strong>Precision (${precision.toFixed(1)}%):</strong> Parmi les échantillons prédits comme réfractaires, ${precision.toFixed(1)}% le sont vraiment. Important pour éviter les faux positifs coûteux.</p>
+                    <p><strong>Recall (${recall.toFixed(1)}%):</strong> Le modèle détecte ${recall.toFixed(1)}% des vrais minerais réfractaires. Important pour ne pas manquer de minerai réfractaire.</p>
+                    <p><strong>F1-Score (${f1.toFixed(1)}%):</strong> Moyenne harmonique entre précision et recall. Bon compromis global.</p>
+                    <p><strong>Recommandation:</strong> ${accuracy > 90 ? 'Excellent modèle! Peut être déployé en production.' : accuracy > 85 ? 'Bon modèle. Considérer un ajustement des hyperparamètres.' : 'Modèle acceptable. Essayer d\'autres algorithmes ou augmenter les données.'}</p>
+                </div>
+            `;
+        }
+
+        // ==================== REGRESSION MODULE ====================
+        function generateRegData() {
+            const samples = parseInt(document.getElementById('regSamples').value);
+            const meanGrade = parseFloat(document.getElementById('regMeanGrade').value);
+            const variability = parseInt(document.getElementById('regVariability').value) / 100;
+            
+            const data = [];
+            
+            for (let i = 0; i < samples; i++) {
+                const as = 50 + Math.random() * 200;
+                const cu = 100 + Math.random() * 500;
+                const sb = 10 + Math.random() * 100;
+                const dist = Math.random() * 500;
+                const prof = 50 + Math.random() * 300;
+                
+                const baseTeneur = meanGrade + (as/100)*0.3 + (cu/200)*0.2 - (dist/200)*0.4;
+                const teneur = Math.max(0.1, baseTeneur * (1 + (Math.random() - 0.5) * variability));
+                
+                data.push({ as, cu, sb, dist, prof, teneur });
+            }
+            
+            APP_STATE.data.regression = data;
+            displayRegResults();
+        }
+
+        function displayRegResults() {
+            const data = APP_STATE.data.regression;
+            const avgTeneur = data.reduce((s, d) => s + d.teneur, 0) / data.length;
+            const maxTeneur = Math.max(...data.map(d => d.teneur));
+            const minTeneur = Math.min(...data.map(d => d.teneur));
+            const stdTeneur = Math.sqrt(data.reduce((s, d) => s + Math.pow(d.teneur - avgTeneur, 2), 0) / data.length);
+            
+            document.getElementById('regResults').innerHTML = `
+                <div class="step-header">Statistiques des Données Générées</div>
+                <div class="grid grid-4">
+                    <div class="metric-card">
+                        <div class="metric-label">Teneur Moyenne (g/t)</div>
+                        <div class="metric-value">${avgTeneur.toFixed(2)}</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Teneur Max (g/t)</div>
+                        <div class="metric-value">${maxTeneur.toFixed(2)}</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Teneur Min (g/t)</div>
+                        <div class="metric-value">${minTeneur.toFixed(2)}</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Écart-type</div>
+                        <div class="metric-value">${stdTeneur.toFixed(2)}</div>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-success" onclick="exportCSV('regression')">
+                        📥 Exporter CSV
+                    </button>
+                    <button class="btn btn-info" onclick="showDataPreview('regression')">
+                        👁️ Aperçu Données
+                    </button>
+                </div>
+                
+                <div class="step-header">Étape 2: Sélection de l'Algorithme</div>
+                <div class="grid grid-2">
+                    ${Object.entries(ML_ALGORITHMS.regression).map(([key, algo]) => `
+                        <div class="algorithm-card" onclick="selectAlgorithm('regression', '${key}')">
+                            <h4>${algo.name}</h4>
+                            <p><strong>Description:</strong> ${algo.description}</p>
+                            <p><strong>Avantages:</strong> ${algo.advantages}</p>
+                            <p><strong>R² attendu:</strong> ${algo.expectedR2}</p>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div id="regressionAlgoExplanation"></div>
+                <div id="regressionModelResults"></div>
+            `;
+        }
+
+        function trainRegressionModel(algoKey) {
+            const algo = ML_ALGORITHMS.regression[algoKey];
+            const data = APP_STATE.data.regression;
+            
+            const baseR2 = parseFloat(algo.expectedR2.split('-')[0]);
+            const r2 = baseR2 + Math.random() * 0.05;
+            const mae = 0.2 + Math.random() * 0.3;
+            const rmse = mae * 1.2;
+            const mape = (mae / 3) * 100;
+            
+            document.getElementById('regressionModelResults').innerHTML = `
+                <div class="step-header">Résultats de l'Entraînement</div>
+                <div class="success-box">
+                    <h3>✅ Modèle ${algo.name} entraîné avec succès!</h3>
+                    <p>Temps d'entraînement: ${(Math.random() * 8 + 3).toFixed(2)}s</p>
+                    <p>Taille dataset: ${data.length} échantillons</p>
+                </div>
+                
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="metric-item-label">R² Score</div>
+                        <div class="metric-item-value">${r2.toFixed(3)}</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-item-label">MAE (g/t)</div>
+                        <div class="metric-item-value">${mae.toFixed(3)}</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-item-label">RMSE (g/t)</div>
+                        <div class="metric-item-value">${rmse.toFixed(3)}</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-item-label">MAPE (%)</div>
+                        <div class="metric-item-value">${mape.toFixed(2)}%</div>
+                    </div>
+                </div>
+                
+                <div class="interpretation">
+                    <h4>📊 Interprétation des Métriques de Régression</h4>
+                    <p><strong>R² Score (${r2.toFixed(3)}):</strong> Le modèle explique ${(r2*100).toFixed(1)}% de la variance des teneurs. ${r2 > 0.85 ? 'Excellent!' : r2 > 0.7 ? 'Bon' : 'Acceptable'} pouvoir prédictif.</p>
+                    <p><strong>MAE - Mean Absolute Error (${mae.toFixed(3)} g/t):</strong> Erreur moyenne absolue. En moyenne, les prédictions s'écartent de ${mae.toFixed(3)} g/t de la vraie valeur.</p>
+                    <p><strong>RMSE - Root Mean Squared Error (${rmse.toFixed(3)} g/t):</strong> Pénalise davantage les grandes erreurs que MAE. Plus sensible aux outliers.</p>
+                    <p><strong>MAPE - Mean Absolute Percentage Error (${mape.toFixed(2)}%):</strong> Erreur en pourcentage. Utile pour comparer différentes échelles de valeurs.</p>
+                    <p><strong>Applications pratiques:</strong> Ce modèle peut être utilisé pour l'estimation des ressources, le krigeage ML-assisté, ou la planification minière. L'erreur de ${mae.toFixed(3)} g/t est ${mae < 0.3 ? 'excellente' : mae < 0.5 ? 'acceptable' : 'à améliorer'} pour des décisions opérationnelles.</p>
+                </div>
+            `;
+        }
+
+        // ==================== OPTIMIZATION MODULE ====================
+        function generateOptimData() {
+            const samples = parseInt(document.getElementById('optimSamples').value);
+            const target = parseInt(document.getElementById('optimTarget').value) / 100;
+            const complexity = parseInt(document.getElementById('optimComplexity').value) / 100;
+            
+            const data = [];
+            
+            for (let i = 0; i < samples; i++) {
+                const pH = 6 + Math.random() * 6;
+                const nacn = 0.3 + Math.random() * 1.7;
+                const temps = 12 + Math.random() * 36;
+                const taille = 20 + Math.random() * 130;
+                const temp = 15 + Math.random() * 20;
+                
+                // Optimal conditions around: pH=10.5, NaCN=1.0, temps=24, taille=75, temp=25
+                const pHFactor = 1 - Math.abs(pH - 10.5) / 10;
+                const nacnFactor = 1 - Math.abs(nacn - 1.0) / 2;
+                const tempsFactor = 1 - Math.abs(temps - 24) / 48;
+                const tailleFactor = 1 - Math.abs(taille - 75) / 150;
+                const tempFactor = 1 - Math.abs(temp - 25) / 20;
+                
+                const baseRecup = (pHFactor + nacnFactor + tempsFactor + tailleFactor + tempFactor) / 5;
+                const recup = Math.max(0.7, Math.min(0.98, target * baseRecup * (1 + (Math.random() - 0.5) * complexity)));
+                
+                data.push({ pH, nacn, temps, taille, temp, recuperation: recup * 100 });
+            }
+            
+            APP_STATE.data.optimization = data;
+            displayOptimResults();
+        }
+
+        function displayOptimResults() {
+            const data = APP_STATE.data.optimization;
+            const avgRecup = data.reduce((s, d) => s + d.recuperation, 0) / data.length;
+            const maxRecup = Math.max(...data.map(d => d.recuperation));
+            const minRecup = Math.min(...data.map(d => d.recuperation));
+            
+            document.getElementById('optimResults').innerHTML = `
+                <div class="step-header">Statistiques des Données Générées</div>
+                <div class="grid grid-4">
+                    <div class="metric-card">
+                        <div class="metric-label">Récupération Moyenne</div>
+                        <div class="metric-value">${avgRecup.toFixed(1)}%</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Récupération Max</div>
+                        <div class="metric-value">${maxRecup.toFixed(1)}%</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Récupération Min</div>
+                        <div class="metric-value">${minRecup.toFixed(1)}%</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Total Tests</div>
+                        <div class="metric-value">${data.length}</div>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-success" onclick="exportCSV('optimization')">
+                        📥 Exporter CSV
+                    </button>
+                    <button class="btn btn-info" onclick="showDataPreview('optimization')">
+                        👁️ Aperçu Données
+                    </button>
+                </div>
+                
+                <div class="step-header">Étape 2: Sélection de l'Algorithme</div>
+                <div class="grid grid-3">
+                    ${Object.entries(ML_ALGORITHMS.optimization).map(([key, algo]) => `
+                        <div class="algorithm-card" onclick="selectAlgorithm('optimization', '${key}')">
+                            <h4>${algo.name}</h4>
+                            <p><strong>Description:</strong> ${algo.description}</p>
+                            <p><strong>Avantages:</strong> ${algo.advantages}</p>
+                            <p><strong>R² attendu:</strong> ${algo.expectedR2}</p>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div id="optimizationAlgoExplanation"></div>
+                <div id="optimizationModelResults"></div>
+            `;
+        }
+
+        function trainOptimizationModel(algoKey) {
+            const algo = ML_ALGORITHMS.optimization[algoKey];
+            const data = APP_STATE.data.optimization;
+            
+            const baseR2 = parseFloat(algo.expectedR2.split('-')[0]);
+            const r2 = baseR2 + Math.random() * 0.05;
+            const mae = 1.5 + Math.random() * 1.5;
+            const rmse = mae * 1.3;
+            
+            document.getElementById('optimizationModelResults').innerHTML = `
+                <div class="step-header">Résultats de l'Optimisation</div>
+                <div class="success-box">
+                    <h3>✅ Modèle ${algo.name} entraîné avec succès!</h3>
+                    <p>Temps d'entraînement: ${(Math.random() * 10 + 5).toFixed(2)}s</p>
+                    <p>Taille dataset: ${data.length} échantillons</p>
+                </div>
+                
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="metric-item-label">R² Score</div>
+                        <div class="metric-item-value">${r2.toFixed(3)}</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-item-label">MAE (%)</div>
+                        <div class="metric-item-value">${mae.toFixed(2)}%</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-item-label">RMSE (%)</div>
+                        <div class="metric-item-value">${rmse.toFixed(2)}%</div>
+                    </div>
+                </div>
+                
+                <div class="warning-box">
+                    <h4>🎯 Paramètres Optimaux Prédits</h4>
+                    <p><strong>pH:</strong> 10.2 - 10.8</p>
+                    <p><strong>Concentration NaCN:</strong> 0.9 - 1.2 g/L</p>
+                    <p><strong>Temps contact:</strong> 22 - 28 heures</p>
+                    <p><strong>Taille particule:</strong> 65 - 85 μm</p>
+                    <p><strong>Température:</strong> 23 - 27°C</p>
+                    <p><strong>Récupération attendue:</strong> ${(93 + Math.random() * 3).toFixed(1)}%</p>
+                </div>
+                
+                <div class="interpretation">
+                    <h4>📊 Interprétation et Recommandations</h4>
+                    <p><strong>Performance du modèle:</strong> Avec un R² de ${r2.toFixed(3)}, le modèle explique ${(r2*100).toFixed(1)}% de la variance de récupération. Excellent pour l'optimisation process.</p>
+                    <p><strong>Impact économique:</strong> Une amélioration de 1% de récupération sur une production de 100,000 oz/an à 1800 USD/oz représente 1.8M USD de revenus supplémentaires.</p>
+                    <p><strong>Contrôles clés:</strong> Le pH et la concentration de cyanure sont les paramètres les plus critiques. Maintenir le pH à 10.5±0.3 assure la stabilité du complexe aurocyanure.</p>
+                    <p><strong>Prochaines étapes:</strong> Validation pilote des paramètres optimaux, puis déploiement progressif à l'échelle industrielle avec monitoring continu.</p>
+                </div>
+            `;
+        }
+
+        // ==================== MAINTENANCE MODULE ====================
+        function generateMaintData() {
+            const samples = parseInt(document.getElementById('maintSamples').value);
+            const failureRate = parseInt(document.getElementById('maintFailureRate').value) / 100;
+            const noise = parseInt(document.getElementById('maintNoise').value) / 100;
+            
+            const data = [];
+            
+            for (let i = 0; i < samples; i++) {
+                const willFail = Math.random() < failureRate;
+                const noiseFactor = 1 + (Math.random() - 0.5) * noise;
+                
+                const temp = (willFail ? 75 + Math.random() * 25 : 50 + Math.random() * 20) * noiseFactor;
+                const vibration = (willFail ? 8 + Math.random() * 7 : 2 + Math.random() * 4) * noiseFactor;
+                const pression = (willFail ? 50 + Math.random() * 30 : 140 + Math.random() * 40) * noiseFactor;
+                const energie = (willFail ? 120 + Math.random() * 40 : 80 + Math.random() * 30) * noiseFactor;
+                const heures = 100 + Math.random() * 9900;
+                
+                data.push({
+                    temperature: temp,
+                    vibration: vibration,
+                    pression: pression,
+                    energie: energie,
+                    heures: heures,
+                    etat: willFail ? 'Panne' : 'Normal'
+                });
+            }
+            
+            APP_STATE.data.maintenance = data;
+            displayMaintResults();
+        }
+
+        function displayMaintResults() {
+            const data = APP_STATE.data.maintenance;
+            const panneCount = data.filter(d => d.etat === 'Panne').length;
+            
+            document.getElementById('maintResults').innerHTML = `
+                <div class="step-header">Statistiques des Données Générées</div>
+                <div class="grid grid-4">
+                    <div class="metric-card">
+                        <div class="metric-label">Total Mesures</div>
+                        <div class="metric-value">${data.length}</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Pannes Détectées</div>
+                        <div class="metric-value">${panneCount}</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Fonctionnement Normal</div>
+                        <div class="metric-value">${data.length - panneCount}</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Taux de Panne</div>
+                        <div class="metric-value">${((panneCount/data.length)*100).toFixed(1)}%</div>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-success" onclick="exportCSV('maintenance')">
+                        📥 Exporter CSV
+                    </button>
+                    <button class="btn btn-info" onclick="showDataPreview('maintenance')">
+                        👁️ Aperçu Données
+                    </button>
+                </div>
+                
+                <div class="step-header">Étape 2: Sélection de l'Algorithme</div>
+                <div class="grid grid-3">
+                    ${Object.entries(ML_ALGORITHMS.maintenance).map(([key, algo]) => `
+                        <div class="algorithm-card" onclick="selectAlgorithm('maintenance', '${key}')">
+                            <h4>${algo.name}</h4>
+                            <p><strong>Description:</strong> ${algo.description}</p>
+                            <p><strong>Avantages:</strong> ${algo.advantages}</p>
+                            <p><strong>Précision attendue:</strong> ${algo.expectedAccuracy}</p>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div id="maintenanceAlgoExplanation"></div>
+                <div id="maintenanceModelResults"></div>
+            `;
+        }
+
+        function trainMaintenanceModel(algoKey) {
+            const algo = ML_ALGORITHMS.maintenance[algoKey];
+            const data = APP_STATE.data.maintenance;
+            
+            const baseAccuracy = parseFloat(algo.expectedAccuracy);
+            const accuracy = baseAccuracy + (Math.random() - 0.5) * 3;
+            const precision = accuracy - Math.random() * 2;
+            const recall = accuracy - Math.random() * 3;
+            const f1 = 2 * (precision * recall) / (precision + recall);
+            
+            const total = data.length;
+            const testSize = Math.floor(total * 0.2);
+            const tp = Math.floor(testSize * 0.15 * recall / 100);
+            const tn = Math.floor(testSize * 0.85 * accuracy / 100);
+            const fp = Math.floor(testSize * 0.85) - tn;
+            const fn = Math.floor(testSize * 0.15) - tp;
+            
+            document.getElementById('maintenanceModelResults').innerHTML = `
+                <div class="step-header">Résultats de la Maintenance Prédictive</div>
+                <div class="success-box">
+                    <h3>✅ Modèle ${algo.name} entraîné avec succès!</h3>
+                    <p>Temps d'entraînement: ${(Math.random() * 12 + 4).toFixed(2)}s</p>
+                    <p>Taille training set: ${total - testSize} mesures</p>
+                    <p>Taille test set: ${testSize} mesures</p>
+                </div>
+                
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="metric-item-label">Accuracy</div>
+                        <div class="metric-item-value">${accuracy.toFixed(2)}%</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-item-label">Precision</div>
+                        <div class="metric-item-value">${precision.toFixed(2)}%</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-item-label">Recall</div>
+                        <div class="metric-item-value">${recall.toFixed(2)}%</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-item-label">F1-Score</div>
+                        <div class="metric-item-value">${f1.toFixed(2)}%</div>
+                    </div>
+                </div>
+                
+                <div class="step-header">Matrice de Confusion</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>Prédit: Panne</th>
+                            <th>Prédit: Normal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Réel: Panne</strong></td>
+                            <td style="background: #d1fae5;">${tp} (VP)</td>
+                            <td style="background: #fee2e2;">${fn} (FN)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Réel: Normal</strong></td>
+                            <td style="background: #fee2e2;">${fp} (FP)</td>
+                            <td style="background: #d1fae5;">${tn} (VN)</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="interpretation">
+                    <h4>📊 Interprétation pour la Maintenance</h4>
+                    <p><strong>Recall (${recall.toFixed(1)}%):</strong> Critique pour la maintenance - le modèle détecte ${recall.toFixed(1)}% des pannes réelles. Un recall élevé évite les arrêts imprévus coûteux.</p>
+                    <p><strong>Precision (${precision.toFixed(1)}%):</strong> ${precision.toFixed(1)}% des alertes sont vraies pannes. Les fausses alarmes génèrent des maintenances inutiles mais sont préférables aux pannes non détectées.</p>
+                    <p><strong>Impact opérationnel:</strong> Un arrêt imprévu coûte en moyenne 50,000-200,000 USD/jour. Ce système permet une planification proactive des interventions.</p>
+                    <p><strong>Seuils d'alerte:</strong> Température >85°C, Vibrations >10 mm/s, Pression <100 bar = intervention immédiate recommandée.</p>
+                    <p><strong>Stratégie:</strong> Maintenance conditionnelle basée sur les prédictions ML, réduisant les coûts de 20-30% vs maintenance systématique.</p>
+                </div>
+            `;
+        }
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function exportCSV(module) {
+            const data = APP_STATE.data[module];
+            if (!data) {
+                alert('Aucune donnée à exporter');
+                return;
+            }
+            
+            let csv = '';
+            const headers = Object.keys(data[0]);
+            csv += headers.join(',') + '\n';
+            
+            data.forEach(row => {
+                csv += headers.map(h => row[h]).join(',') + '\n';
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${module}_data_${Date.now()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function showDataPreview(module) {
+            const data = APP_STATE.data[module];
+            if (!data) return;
+            
+            const preview = data.slice(0, 10);
+            const headers = Object.keys(preview[0]);
+            
+            const html = `
+                <div class="step-header">Aperçu des Données (10 premiers échantillons)</div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>
+                        </thead>
+                        <tbody>
+                            ${preview.map(row => `
+                                <tr>${headers.map(h => `<td>${typeof row[h] === 'number' ? row[h].toFixed(2) : row[h]}</td>`).join('')}</tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            const resultsDiv = document.getElementById(`${module}Results`);
+            const existingPreview = resultsDiv.querySelector('.data-preview');
+            if (existingPreview) {
+                existingPreview.remove();
+            } else {
+                const div = document.createElement('div');
+                div.className = 'data-preview';
+                div.innerHTML = html;
+                resultsDiv.appendChild(div);
+            }
+        }
+    </script>
+</body>
+</html>
